@@ -7,7 +7,10 @@ export async function POST(request: NextRequest) {
         const { token, password } = await request.json()
 
         if (!token || !password) {
-            return NextResponse.json({ error: 'Token and password are required' }, { status: 400 })
+            return NextResponse.json(
+                { error: 'Token and password are required', code: 'INVALID_REQUEST' },
+                { status: 400 }
+            )
         }
 
         // Find the reset token
@@ -16,18 +19,27 @@ export async function POST(request: NextRequest) {
         })
 
         if (!resetToken) {
-            return NextResponse.json({ error: 'Invalid or expired token' }, { status: 400 })
+            return NextResponse.json(
+                { error: 'Invalid or expired token', code: 'LINK_INVALID' },
+                { status: 400 }
+            )
         }
 
         // Check if token is expired
         if (resetToken.expires < new Date()) {
             await prisma.verificationToken.delete({ where: { token } })
-            return NextResponse.json({ error: 'Token has expired' }, { status: 400 })
+            return NextResponse.json(
+                { error: 'Token has expired', code: 'LINK_EXPIRED' },
+                { status: 400 }
+            )
         }
 
         // Check if it's the right type
         if (resetToken.type !== 'PASSWORD_RESET') {
-            return NextResponse.json({ error: 'Invalid token type' }, { status: 400 })
+            return NextResponse.json(
+                { error: 'Invalid token type', code: 'LINK_INVALID' },
+                { status: 400 }
+            )
         }
 
         // Get the user to check if this is a migration
@@ -36,7 +48,10 @@ export async function POST(request: NextRequest) {
         })
 
         if (!user) {
-            return NextResponse.json({ error: 'User not found' }, { status: 404 })
+            return NextResponse.json(
+                { error: 'User not found', code: 'USER_NOT_FOUND' },
+                { status: 404 }
+            )
         }
 
         // Update user's password and verify email if it's a migration
@@ -64,6 +79,9 @@ export async function POST(request: NextRequest) {
         })
     } catch (error) {
         console.error('Password reset error:', error)
-        return NextResponse.json({ error: 'Failed to reset password' }, { status: 500 })
+        return NextResponse.json(
+            { error: 'Failed to reset password', code: 'GENERIC' },
+            { status: 500 }
+        )
     }
 }

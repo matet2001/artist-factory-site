@@ -18,6 +18,7 @@ import Link from 'next/link'
 import { Suspense, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import { useApiErrors } from '@/hooks/use-api-error'
 
 type MigrationPasswordFormData = {
     password: string
@@ -34,6 +35,7 @@ function MigrationWelcomeContent() {
     const [passwordVisible, setPasswordVisible] = useState(false)
     const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false)
     const t = useTranslations('AUTH')
+    const apiErrors = useApiErrors()
 
     const form = useForm<MigrationPasswordFormData>({
         defaultValues: {
@@ -80,7 +82,7 @@ function MigrationWelcomeContent() {
             const data = await response.json()
 
             if (!response.ok) {
-                const errorMsg = data.error || t('MIGRATION.SETUP_FAILED')
+                const errorMsg = apiErrors.fromResponse(data, t('MIGRATION.SETUP_FAILED'))
                 setError(errorMsg)
                 toast.error(errorMsg)
                 return
@@ -252,7 +254,9 @@ function MigrationWelcomeContent() {
                                             <button
                                                 type="button"
                                                 onClick={() =>
-                                                    setConfirmPasswordVisible(!confirmPasswordVisible)
+                                                    setConfirmPasswordVisible(
+                                                        !confirmPasswordVisible
+                                                    )
                                                 }
                                                 className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
                                             >

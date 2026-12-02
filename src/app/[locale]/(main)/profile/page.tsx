@@ -17,6 +17,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import { useApiErrors } from '@/hooks/use-api-error'
 
 interface ProfileFormData {
     name: string
@@ -27,6 +28,7 @@ interface ProfileFormData {
 export default function ProfilePage() {
     const t = useTranslations('PROFILE')
     const tAuth = useTranslations('AUTH')
+    const apiErrors = useApiErrors()
     const { status } = useSession()
     const router = useRouter()
 
@@ -83,7 +85,13 @@ export default function ProfilePage() {
             const data = await res.json()
 
             if (!res.ok) {
-                toast.error(tAuth(data.error || 'ERRORS.DEFAULT'))
+                // FULL_NAME_REQUIRED comes back as an AUTH key; anything else is an API code.
+                const authKey = data.error as Parameters<typeof tAuth>[0]
+                toast.error(
+                    data.error && tAuth.has(authKey)
+                        ? tAuth(authKey)
+                        : apiErrors.fromResponse(data, tAuth('ERRORS.DEFAULT'))
+                )
                 return
             }
 
@@ -121,9 +129,7 @@ export default function ProfilePage() {
                     <p className="text-xs sm:text-sm tracking-[0.3em] uppercase text-primary font-medium">
                         {t('PRE_TITLE')}
                     </p>
-                    <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
-                        {t('TITLE')}
-                    </h1>
+                    <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">{t('TITLE')}</h1>
                 </div>
 
                 <Card>

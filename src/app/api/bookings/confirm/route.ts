@@ -50,14 +50,20 @@ export async function POST(request: NextRequest) {
         const session = await getServerSession(authOptions)
 
         if (!session || !session.user?.id) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+            return NextResponse.json(
+                { error: 'Unauthorized', code: 'UNAUTHORIZED' },
+                { status: 401 }
+            )
         }
 
         const body = await request.json()
         const { bookingIds } = body
 
         if (!bookingIds || !Array.isArray(bookingIds) || bookingIds.length === 0) {
-            return NextResponse.json({ error: 'Booking IDs are required' }, { status: 400 })
+            return NextResponse.json(
+                { error: 'Booking IDs are required', code: 'INVALID_REQUEST' },
+                { status: 400 }
+            )
         }
 
         // Find all PLANNED bookings for this user with the specified IDs.
@@ -91,7 +97,7 @@ export async function POST(request: NextRequest) {
 
         if (plannedBookings.length === 0) {
             return NextResponse.json(
-                { error: 'No planned bookings found', missingIds },
+                { error: 'No planned bookings found', code: 'BOOKING_NOT_FOUND', missingIds },
                 { status: 404 }
             )
         }
@@ -183,6 +189,9 @@ export async function POST(request: NextRequest) {
         })
     } catch (error) {
         console.error('Error confirming bookings:', error)
-        return NextResponse.json({ error: 'Failed to confirm bookings' }, { status: 500 })
+        return NextResponse.json(
+            { error: 'Failed to confirm bookings', code: 'GENERIC' },
+            { status: 500 }
+        )
     }
 }

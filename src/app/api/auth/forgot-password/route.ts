@@ -9,7 +9,10 @@ export async function POST(request: NextRequest) {
         const { email } = await request.json()
 
         if (!email) {
-            return NextResponse.json({ error: 'Email is required' }, { status: 400 })
+            return NextResponse.json(
+                { error: 'Email is required', code: 'EMAIL_REQUIRED' },
+                { status: 400 }
+            )
         }
 
         // Check if user exists
@@ -53,6 +56,9 @@ export async function POST(request: NextRequest) {
         })
     } catch (error) {
         console.error('Password reset request error:', error)
-        return NextResponse.json({ error: 'Failed to process request' }, { status: 500 })
+        return NextResponse.json(
+            { error: 'Failed to process request', code: 'GENERIC' },
+            { status: 500 }
+        )
     }
 }

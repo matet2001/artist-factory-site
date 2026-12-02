@@ -18,7 +18,10 @@ export async function POST(request: NextRequest) {
         const session = await getServerSession(authOptions)
 
         if (!session || !session.user?.id) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+            return NextResponse.json(
+                { error: 'Unauthorized', code: 'UNAUTHORIZED' },
+                { status: 401 }
+            )
         }
 
         const body = await request.json()
@@ -26,7 +29,7 @@ export async function POST(request: NextRequest) {
 
         if (!date || time === undefined || !roomId) {
             return NextResponse.json(
-                { error: 'Missing required fields: date, time, roomId' },
+                { error: 'Missing required fields: date, time, roomId', code: 'INVALID_REQUEST' },
                 { status: 400 }
             )
         }
@@ -109,11 +112,17 @@ export async function POST(request: NextRequest) {
             error instanceof SlotTakenError ||
             (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
         ) {
-            return NextResponse.json({ error: 'This time slot is already booked' }, { status: 409 })
+            return NextResponse.json(
+                { error: 'This time slot is already booked', code: 'SLOT_TAKEN' },
+                { status: 409 }
+            )
         }
 
         console.error('Error creating booking:', error)
-        return NextResponse.json({ error: 'Failed to create booking' }, { status: 500 })
+        return NextResponse.json(
+            { error: 'Failed to create booking', code: 'GENERIC' },
+            { status: 500 }
+        )
     }
 }
 
@@ -122,14 +131,20 @@ export async function DELETE(request: NextRequest) {
         const session = await getServerSession(authOptions)
 
         if (!session || !session.user?.id) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+            return NextResponse.json(
+                { error: 'Unauthorized', code: 'UNAUTHORIZED' },
+                { status: 401 }
+            )
         }
 
         const { searchParams } = new URL(request.url)
         const bookingId = searchParams.get('id')
 
         if (!bookingId) {
-            return NextResponse.json({ error: 'Booking ID is required' }, { status: 400 })
+            return NextResponse.json(
+                { error: 'Booking ID is required', code: 'INVALID_REQUEST' },
+                { status: 400 }
+            )
         }
 
         // Find the booking and verify ownership
@@ -138,19 +153,22 @@ export async function DELETE(request: NextRequest) {
         })
 
         if (!booking) {
-            return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
+            return NextResponse.json(
+                { error: 'Booking not found', code: 'BOOKING_NOT_FOUND' },
+                { status: 404 }
+            )
         }
 
         if (booking.userId !== session.user.id) {
             return NextResponse.json(
-                { error: 'Unauthorized to delete this booking' },
+                { error: 'Unauthorized to delete this booking', code: 'FORBIDDEN' },
                 { status: 403 }
             )
         }
 
         if (booking.status !== BookingStatus.PLANNED) {
             return NextResponse.json(
-                { error: 'Only planned bookings can be deleted' },
+                { error: 'Only planned bookings can be deleted', code: 'ONLY_PLANNED_DELETABLE' },
                 { status: 400 }
             )
         }
@@ -169,6 +187,9 @@ export async function DELETE(request: NextRequest) {
         })
     } catch (error) {
         console.error('Error deleting booking:', error)
-        return NextResponse.json({ error: 'Failed to delete booking' }, { status: 500 })
+        return NextResponse.json(
+            { error: 'Failed to delete booking', code: 'GENERIC' },
+            { status: 500 }
+        )
     }
 }

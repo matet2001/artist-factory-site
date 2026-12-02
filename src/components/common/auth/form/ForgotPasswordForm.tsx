@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import { useApiErrors } from '@/hooks/use-api-error'
 
 import type { LoginFormData } from '@/types/auth'
 
@@ -24,6 +25,7 @@ const ForgotPasswordForm = ({ onSuccessChange }: ForgotPasswordFormProps) => {
     const [error, setError] = useState<string | null>(null)
     const [success, setSuccess] = useState(false)
     const t = useTranslations('AUTH')
+    const apiErrors = useApiErrors()
 
     const form = useForm<Pick<LoginFormData, 'email'>>({
         defaultValues: {
@@ -45,8 +47,9 @@ const ForgotPasswordForm = ({ onSuccessChange }: ForgotPasswordFormProps) => {
             const data = await response.json()
 
             if (!response.ok) {
-                setError(data.error || t('PASSWORD_RESET.ERROR'))
-                toast.error(data.error || t('PASSWORD_RESET.ERROR'))
+                const errorMsg = apiErrors.fromResponse(data, t('PASSWORD_RESET.ERROR'))
+                setError(errorMsg)
+                toast.error(errorMsg)
                 return
             }
 

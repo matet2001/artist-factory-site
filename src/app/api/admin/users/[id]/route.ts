@@ -8,7 +8,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     try {
         const session = await getServerSession(authOptions)
         if (!session?.user?.isAdmin) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+            return NextResponse.json(
+                { error: 'Unauthorized', code: 'UNAUTHORIZED' },
+                { status: 401 }
+            )
         }
 
         const { id } = await params
@@ -16,12 +19,18 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         const { name, phone, bandName } = body
 
         if (!name || typeof name !== 'string' || !name.trim()) {
-            return NextResponse.json({ error: 'Name is required' }, { status: 400 })
+            return NextResponse.json(
+                { error: 'Name is required', code: 'NAME_REQUIRED' },
+                { status: 400 }
+            )
         }
 
         const existingUser = await prisma.user.findUnique({ where: { id } })
         if (!existingUser) {
-            return NextResponse.json({ error: 'User not found' }, { status: 404 })
+            return NextResponse.json(
+                { error: 'User not found', code: 'USER_NOT_FOUND' },
+                { status: 404 }
+            )
         }
 
         const updatedUser = await prisma.user.update({
@@ -52,6 +61,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         return NextResponse.json({ success: true, user: updatedUser })
     } catch (error) {
         console.error('Error updating user:', error)
-        return NextResponse.json({ error: 'Failed to update user' }, { status: 500 })
+        return NextResponse.json(
+            { error: 'Failed to update user', code: 'GENERIC' },
+            { status: 500 }
+        )
     }
 }

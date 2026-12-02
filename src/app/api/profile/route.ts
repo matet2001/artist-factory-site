@@ -8,7 +8,7 @@ export async function GET() {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        return NextResponse.json({ error: 'Unauthorized', code: 'UNAUTHORIZED' }, { status: 401 })
     }
 
     const user = await prisma.user.findUnique({
@@ -17,7 +17,10 @@ export async function GET() {
     })
 
     if (!user) {
-        return NextResponse.json({ error: 'User not found' }, { status: 404 })
+        return NextResponse.json(
+            { error: 'User not found', code: 'USER_NOT_FOUND' },
+            { status: 404 }
+        )
     }
 
     return NextResponse.json({ user })
@@ -27,7 +30,7 @@ export async function PATCH(req: NextRequest) {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        return NextResponse.json({ error: 'Unauthorized', code: 'UNAUTHORIZED' }, { status: 401 })
     }
 
     const body = await req.json()

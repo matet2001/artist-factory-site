@@ -25,9 +25,11 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { LocalizedError, readApiError, useApiErrors } from '@/hooks/use-api-error'
 
 export default function BookingPage() {
     const t = useTranslations('BOOKING')
+    const apiErrors = useApiErrors()
     const { data: session } = useSession()
     const locale = useLocale()
     const router = useRouter()
@@ -40,7 +42,9 @@ export default function BookingPage() {
         return today
     })
     const [allBookings, setAllBookings] = useState<BookingData[]>([]) // Cache all bookings
-    const [fetchedDateRange, setFetchedDateRange] = useState<{ start: Date; end: Date } | null>(null)
+    const [fetchedDateRange, setFetchedDateRange] = useState<{ start: Date; end: Date } | null>(
+        null
+    )
     const [isInitialLoading, setIsInitialLoading] = useState(true)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [loadingCells, setLoadingCells] = useState<Set<string>>(new Set())
@@ -110,8 +114,12 @@ export default function BookingPage() {
 
         // Fetch if selected date is outside cached range or within 2 days of the edge
         const twoDaysInMs = 2 * 24 * 60 * 60 * 1000
-        return selectedTime < startTime || selectedTime > endTime ||
-               selectedTime < startTime + twoDaysInMs || selectedTime > endTime - twoDaysInMs
+        return (
+            selectedTime < startTime ||
+            selectedTime > endTime ||
+            selectedTime < startTime + twoDaysInMs ||
+            selectedTime > endTime - twoDaysInMs
+        )
     }, [selectedDate, fetchedDateRange])
 
     useEffect(() => {
@@ -163,7 +171,9 @@ export default function BookingPage() {
             const startDateStr = toLocalDateKey(startDate)
             const endDateStr = toLocalDateKey(endDate)
 
-            const response = await fetch(`/api/bookings?startDate=${startDateStr}&endDate=${endDateStr}`)
+            const response = await fetch(
+                `/api/bookings?startDate=${startDateStr}&endDate=${endDateStr}`
+            )
 
             if (!response.ok) {
                 throw new Error('Failed to fetch bookings')
@@ -181,8 +191,8 @@ export default function BookingPage() {
 
             // Only show error toast if we have no data to show
             if (allBookings.length === 0) {
-                toast.error('Error', {
-                    description: 'Failed to load bookings',
+                toast.error(apiErrors.title, {
+                    description: t('LOAD_FAILED'),
                 })
             }
         } finally {
@@ -197,10 +207,7 @@ export default function BookingPage() {
     const isPlannedByUser = (roomId: string, time: number): boolean => {
         const selectedDateStr = toLocalDateKey(selectedDate)
         return plannedBookings.some(
-            (b) =>
-                b.roomId === roomId &&
-                b.time === time &&
-                toDateKey(b.date) === selectedDateStr
+            (b) => b.roomId === roomId && b.time === time && toDateKey(b.date) === selectedDateStr
         )
     }
 
@@ -237,8 +244,7 @@ export default function BookingPage() {
             })
 
             if (!response.ok) {
-                const error = await response.json()
-                throw new Error(error.error || 'Failed to book')
+                throw new LocalizedError(apiErrors.fromResponse(await readApiError(response)))
             }
 
             const data = await response.json()
@@ -253,7 +259,9 @@ export default function BookingPage() {
                 expiresAt: data.booking.expiresAt,
                 user: {
                     fullName: session.user.name || '',
-                    bandName: ('bandName' in session.user ? session.user.bandName : null) as string | null,
+                    bandName: ('bandName' in session.user ? session.user.bandName : null) as
+                        | string
+                        | null,
                 },
             }
 
@@ -264,9 +272,9 @@ export default function BookingPage() {
             toast.success(t('BOOKING_PLANNED'), {
                 description: t('BOOKING_PLANNED_DESC'),
             })
-        } catch (error: any) {
-            toast.error('Error', {
-                description: error.message,
+        } catch (error) {
+            toast.error(apiErrors.title, {
+                description: apiErrors.fromError(error),
             })
         } finally {
             setLoadingCells((prev) => {
@@ -302,7 +310,7 @@ export default function BookingPage() {
             })
 
             if (!response.ok) {
-                throw new Error('Failed to delete booking')
+                throw new LocalizedError(apiErrors.fromResponse(await readApiError(response)))
             }
 
             // Optimistic update - remove booking from state immediately
@@ -310,9 +318,9 @@ export default function BookingPage() {
             setRawPlannedBookings((prev) => prev.filter((b) => b.id !== booking.id))
 
             toast.success(t('BOOKING_REMOVED'))
-        } catch (error: any) {
-            toast.error('Error', {
-                description: error.message,
+        } catch (error) {
+            toast.error(apiErrors.title, {
+                description: apiErrors.fromError(error),
             })
         } finally {
             setLoadingCells((prev) => {
@@ -338,8 +346,7 @@ export default function BookingPage() {
             })
 
             if (!response.ok) {
-                const error = await response.json()
-                throw new Error(error.error || 'Failed to cancel bookings')
+                throw new LocalizedError(apiErrors.fromResponse(await readApiError(response)))
             }
 
             const data = await response.json()
@@ -351,9 +358,9 @@ export default function BookingPage() {
             toast.success(t('BOOKINGS_CANCELLED'), {
                 description: `${data.deletedCount}`,
             })
-        } catch (error: any) {
-            toast.error('Error', {
-                description: error.message,
+        } catch (error) {
+            toast.error(apiErrors.title, {
+                description: apiErrors.fromError(error),
             })
         } finally {
             setIsSubmitting(false)
@@ -383,17 +390,16 @@ export default function BookingPage() {
             })
 
             if (!response.ok) {
-                const error = await response.json()
-                throw new Error(error.error || 'Failed to cancel booking')
+                throw new LocalizedError(apiErrors.fromResponse(await readApiError(response)))
             }
 
             // Optimistic update - remove booking from state immediately
             setAllBookings((prev) => prev.filter((b) => b.id !== booking.id))
 
             toast.success(t('BOOKING_CANCELLED'))
-        } catch (error: any) {
-            toast.error('Error', {
-                description: error.message,
+        } catch (error) {
+            toast.error(apiErrors.title, {
+                description: apiErrors.fromError(error),
             })
         } finally {
             setLoadingCells((prev) => {
@@ -428,9 +434,9 @@ export default function BookingPage() {
                 // 404 here means every hold in the cart had already been taken.
                 if (response.status === 404) {
                     await fetchPlannedBookings()
-                    throw new Error(t('ALL_SLOTS_LOST'))
+                    throw new LocalizedError(t('ALL_SLOTS_LOST'))
                 }
-                throw new Error(data.error || 'Failed to confirm bookings')
+                throw new LocalizedError(apiErrors.fromResponse(data))
             }
 
             const confirmedIds = new Set(
@@ -457,9 +463,9 @@ export default function BookingPage() {
 
             // Show success dialog instead of redirecting
             setShowSuccessDialog(true)
-        } catch (error: any) {
-            toast.error('Error', {
-                description: error.message,
+        } catch (error) {
+            toast.error(apiErrors.title, {
+                description: apiErrors.fromError(error),
             })
             // Re-sync: the failure may have been partial or the cart may have lapsed.
             await fetchPlannedBookings()
@@ -508,7 +514,9 @@ export default function BookingPage() {
                                         <div className="absolute inset-0 bg-background/50 backdrop-blur-md z-50 flex items-center justify-center rounded-xl">
                                             <div className="text-center space-y-4">
                                                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto" />
-                                                <p className="text-muted-foreground font-medium">{t('LOADING')}</p>
+                                                <p className="text-muted-foreground font-medium">
+                                                    {t('LOADING')}
+                                                </p>
                                             </div>
                                         </div>
                                     )}
@@ -552,7 +560,9 @@ export default function BookingPage() {
                                                 {t('CANCEL_SELECTED_TITLE')}
                                             </h3>
                                             <p className="text-sm text-muted-foreground mb-4">
-                                                {t('CANCEL_SELECTED_DESC', { count: bookingsToDelete.size })}
+                                                {t('CANCEL_SELECTED_DESC', {
+                                                    count: bookingsToDelete.size,
+                                                })}
                                             </p>
                                             <div className="flex gap-3">
                                                 <button
@@ -562,7 +572,9 @@ export default function BookingPage() {
                                                 >
                                                     {isSubmitting
                                                         ? t('CANCELLING')
-                                                        : t('CANCEL_BUTTON', { count: bookingsToDelete.size })}
+                                                        : t('CANCEL_BUTTON', {
+                                                              count: bookingsToDelete.size,
+                                                          })}
                                                 </button>
                                                 <button
                                                     onClick={() => setBookingsToDelete(new Set())}

@@ -10,14 +10,20 @@ export async function DELETE(request: NextRequest) {
 
         // Check if user is admin
         if (!session?.user?.isAdmin) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+            return NextResponse.json(
+                { error: 'Unauthorized', code: 'UNAUTHORIZED' },
+                { status: 401 }
+            )
         }
 
         const body = await request.json()
         const { id, expectedStatus } = body
 
         if (!id || typeof id !== 'string') {
-            return NextResponse.json({ error: 'Booking id is required' }, { status: 400 })
+            return NextResponse.json(
+                { error: 'Booking id is required', code: 'INVALID_REQUEST' },
+                { status: 400 }
+            )
         }
 
         const existing = await prisma.booking.findUnique({
@@ -26,7 +32,10 @@ export async function DELETE(request: NextRequest) {
         })
 
         if (!existing) {
-            return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
+            return NextResponse.json(
+                { error: 'Booking not found', code: 'BOOKING_NOT_FOUND' },
+                { status: 404 }
+            )
         }
 
         // The table refreshes on a timer, so what the admin clicked may not be what
@@ -36,6 +45,7 @@ export async function DELETE(request: NextRequest) {
             return NextResponse.json(
                 {
                     error: 'BOOKING_CHANGED',
+                    code: 'BOOKING_CHANGED',
                     actualStatus: existing.status,
                 },
                 { status: 409 }
@@ -45,7 +55,6 @@ export async function DELETE(request: NextRequest) {
         const deleted = await prisma.booking.delete({ where: { id } })
         // The availability grid is served from cache — let it see this.
         revalidateBookings()
-
 
         console.log(
             `✓ Admin ${session.user.email} deleted ${existing.status} booking ${id} ` +
@@ -57,7 +66,7 @@ export async function DELETE(request: NextRequest) {
     } catch (error) {
         console.error('Error deleting booking:', error)
         return NextResponse.json(
-            { error: error instanceof Error ? error.message : 'Failed to delete booking' },
+            { error: 'Failed to delete booking', code: 'GENERIC' },
             { status: 500 }
         )
     }

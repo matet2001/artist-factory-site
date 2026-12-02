@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import { useApiErrors } from '@/hooks/use-api-error'
 
 import AuthSwitch from '@/components/common/auth/form/AuthSwitch'
 import { Button } from '@/components/ui/button'
@@ -39,6 +40,7 @@ export default function ResetPasswordForm({ onSuccessChange }: ResetPasswordForm
     const [passwordVisible, setPasswordVisible] = useState(false)
     const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false)
     const t = useTranslations('AUTH')
+    const apiErrors = useApiErrors()
 
     const form = useForm<ResetPasswordFormData>({
         defaultValues: {
@@ -78,8 +80,7 @@ export default function ResetPasswordForm({ onSuccessChange }: ResetPasswordForm
             const data = await response.json()
 
             if (!response.ok) {
-                const errorMsg =
-                    data.error || t('PASSWORD_RESET.ERROR') || 'Failed to reset password'
+                const errorMsg = apiErrors.fromResponse(data, t('PASSWORD_RESET.ERROR'))
                 setError(errorMsg)
                 toast.error(errorMsg)
                 return

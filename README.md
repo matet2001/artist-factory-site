@@ -41,7 +41,7 @@ npm install
 cp .env.example .env          # fill it in — see Environment below
 npx prisma migrate deploy     # apply migrations
 npx prisma db seed            # seed the 6 rooms (+ admin, if seed vars are set)
-npm run dev                   # → http://localhost:3000
+npm run dev                   # → http://localhost:3065
 ```
 
 Requires **Node 20+** and a **PostgreSQL** database (production runs on Neon).

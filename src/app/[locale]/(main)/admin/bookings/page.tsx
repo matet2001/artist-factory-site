@@ -28,9 +28,11 @@ import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { LocalizedError, readApiError, useApiErrors } from '@/hooks/use-api-error'
 
 export default function AdminBookingsPage() {
     const t = useTranslations('ADMIN_BOOKINGS')
+    const apiErrors = useApiErrors()
     const { data: session, status } = useSession()
     const router = useRouter()
 
@@ -177,9 +179,7 @@ export default function AdminBookingsPage() {
         const selectedDateStr = toLocalDateKey(selectedDate)
         return plannedBookings.some(
             (b) =>
-                b.roomId === roomId &&
-                b.time === time &&
-                toLocalDateKey(b.date) === selectedDateStr
+                b.roomId === roomId && b.time === time && toLocalDateKey(b.date) === selectedDateStr
         )
     }
 
@@ -248,11 +248,12 @@ export default function AdminBookingsPage() {
             })
 
             if (!res.ok) {
-                const error = await res.json()
-                if (error.error === 'BOOKING_CHANGED') {
-                    throw new Error(t('ERROR_BOOKING_CHANGED'))
-                }
-                throw new Error(error.error || 'Failed to delete booking')
+                const body = await readApiError(res)
+                throw new LocalizedError(
+                    body.code === 'BOOKING_CHANGED'
+                        ? t('ERROR_BOOKING_CHANGED')
+                        : apiErrors.fromResponse(body)
+                )
             }
 
             toast.success(t('SUCCESS_DELETED'))
@@ -266,7 +267,7 @@ export default function AdminBookingsPage() {
             await fetchBookingsWeek(selectedDate)
         } catch (error) {
             console.error('Error deleting booking:', error)
-            toast.error(error instanceof Error ? error.message : t('ERROR_LOAD_FAILED'))
+            toast.error(apiErrors.fromError(error))
             await fetchBookingsWeek(selectedDate)
         } finally {
             setIsDeleting(false)
@@ -332,12 +333,7 @@ export default function AdminBookingsPage() {
             })
 
             if (!res.ok) {
-                const error = await res.json()
-                // Handle specific error cases
-                if (error.error === 'Booking not found') {
-                    throw new Error(t('ERROR_BOOKING_NOT_FOUND'))
-                }
-                throw new Error(error.error || t('ERROR_LOAD_FAILED'))
+                throw new LocalizedError(apiErrors.fromResponse(await readApiError(res)))
             }
 
             toast.success(t('SUCCESS_UPDATED', { name: customerName }))
@@ -345,7 +341,7 @@ export default function AdminBookingsPage() {
             await fetchBookingsWeek(selectedDate)
         } catch (error) {
             console.error('Error updating booking:', error)
-            toast.error(error instanceof Error ? error.message : t('ERROR_LOAD_FAILED'))
+            toast.error(apiErrors.fromError(error))
         } finally {
             setIsSubmitting(false)
         }
@@ -394,8 +390,7 @@ export default function AdminBookingsPage() {
             })
 
             if (!res.ok) {
-                const error = await res.json()
-                throw new Error(error.error || 'Failed to create booking')
+                throw new LocalizedError(apiErrors.fromResponse(await readApiError(res)))
             }
 
             toast.success(t('SUCCESS_CREATED', { name }))
@@ -407,7 +402,7 @@ export default function AdminBookingsPage() {
             await fetchBookingsWeek(selectedDate)
         } catch (error) {
             console.error('Error creating phone booking:', error)
-            toast.error(error instanceof Error ? error.message : t('ERROR_LOAD_FAILED'))
+            toast.error(apiErrors.fromError(error))
         } finally {
             setIsSubmitting(false)
         }
@@ -450,7 +445,9 @@ export default function AdminBookingsPage() {
                                 bookingStartMinute={selectedBooking?.startMinute}
                                 bookingEndMinute={selectedBooking?.endMinute}
                                 selectedBookingTime={selectedBooking?.time}
-                                selectedBookingDate={selectedBooking ? new Date(selectedBooking.date) : undefined}
+                                selectedBookingDate={
+                                    selectedBooking ? new Date(selectedBooking.date) : undefined
+                                }
                             />
                         </div>
 

@@ -10,7 +10,10 @@ export async function PUT(req: NextRequest) {
 
         // Check if user is authenticated and is admin
         if (!session?.user?.email) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+            return NextResponse.json(
+                { error: 'Unauthorized', code: 'UNAUTHORIZED' },
+                { status: 401 }
+            )
         }
 
         const user = await prisma.user.findUnique({
@@ -20,7 +23,7 @@ export async function PUT(req: NextRequest) {
 
         if (!user?.isAdmin) {
             return NextResponse.json(
-                { error: 'Forbidden - Admin access required' },
+                { error: 'Forbidden - Admin access required', code: 'FORBIDDEN' },
                 { status: 403 }
             )
         }
@@ -30,17 +33,23 @@ export async function PUT(req: NextRequest) {
 
         if (!id || !name) {
             return NextResponse.json(
-                { error: 'Missing required fields: id, name' },
+                { error: 'Missing required fields: id, name', code: 'INVALID_REQUEST' },
                 { status: 400 }
             )
         }
 
         // Validate minutes if provided
         if (startMinute !== undefined && ![0, 30].includes(startMinute)) {
-            return NextResponse.json({ error: 'startMinute must be 0 or 30' }, { status: 400 })
+            return NextResponse.json(
+                { error: 'startMinute must be 0 or 30', code: 'INVALID_MINUTE' },
+                { status: 400 }
+            )
         }
         if (endMinute !== undefined && ![0, 30].includes(endMinute)) {
-            return NextResponse.json({ error: 'endMinute must be 0 or 30' }, { status: 400 })
+            return NextResponse.json(
+                { error: 'endMinute must be 0 or 30', code: 'INVALID_MINUTE' },
+                { status: 400 }
+            )
         }
 
         // Update the booking (name/bandName stored on booking, not shared user record)
@@ -58,17 +67,21 @@ export async function PUT(req: NextRequest) {
         // The availability grid is served from cache — let it see this.
         revalidateBookings()
 
-        return NextResponse.json({
-            booking: {
-                ...updatedBooking,
-                user: { name: updatedBooking.name, bandName: updatedBooking.bandName },
+        return NextResponse.json(
+            {
+                booking: {
+                    ...updatedBooking,
+                    user: { name: updatedBooking.name, bandName: updatedBooking.bandName },
+                },
             },
-        }, { status: 200 })
+            { status: 200 }
+        )
     } catch (error) {
         console.error('Error updating booking:', error)
         return NextResponse.json(
             {
                 error: 'Failed to update booking',
+                code: 'GENERIC',
                 details: error instanceof Error ? error.message : 'Unknown error',
             },
             { status: 500 }

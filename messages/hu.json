@@ -677,7 +677,8 @@
         "HOLD_WARNING_TITLE": "A foglalásod még nincs véglegesítve",
         "HOLD_WARNING_DESC": "A kiválasztott időpontokat {minutes} percig tartjuk fenn neked. Ha nem véglegesíted, felszabadulnak, és bárki más lefoglalhatja őket. Foglalásod csak az alábbi gomb megnyomása után él, és csak akkor kapsz visszaigazoló e-mailt.",
         "HOLD_EXPIRES_IN": "Az első időpont felszabadul: {time} múlva",
-        "HOLD_EXPIRED": "A fenntartás lejárt — véglegesítsd most, amíg még szabad!"
+        "HOLD_EXPIRED": "A fenntartás lejárt — véglegesítsd most, amíg még szabad!",
+        "LOAD_FAILED": "Nem sikerült betölteni a foglalásokat."
     },
     "PRIVACY": {
         "TITLE": "Adatkezelési Tájékoztató",
@@ -751,5 +752,28 @@
         "NAME_REQUIRED": "A név megadása kötelező",
         "UPDATE_SUCCESS": "Felhasználó sikeresen frissítve.",
         "UPDATE_ERROR": "Nem sikerült frissíteni a felhasználót."
+    },
+    "API_ERRORS": {
+        "TITLE": "Hiba",
+        "GENERIC": "Valami hiba történt. Kérjük, próbáld újra.",
+        "NETWORK": "Nem sikerült elérni a szervert. Ellenőrizd az internetkapcsolatot, és próbáld újra.",
+        "UNAUTHORIZED": "Ehhez be kell jelentkezned.",
+        "FORBIDDEN": "Ehhez nincs jogosultságod.",
+        "INVALID_REQUEST": "Hibás kérés. Frissítsd az oldalt, és próbáld újra.",
+        "SLOT_TAKEN": "Ez az időpont már foglalt.",
+        "SLOT_TAKEN_AT": "{room} {time} időpontja már foglalt.",
+        "SLOT_HELD_AT": "{room} {time} időpontját egy ügyfél épp a kosarában tartja. Várd meg, amíg lejár (legfeljebb 30 perc), vagy töröld a táblázatban.",
+        "ROOM_NOT_FOUND": "A terem nem található.",
+        "USER_NOT_FOUND": "A felhasználó nem található.",
+        "BOOKING_NOT_FOUND": "A foglalás nem található. Lehet, hogy időközben törölték.",
+        "BOOKING_CHANGED": "A foglalás időközben megváltozott. Frissítsd az oldalt, és nézd meg újra.",
+        "CANCEL_TOO_LATE": "Ez a foglalás nem mondható le online, mivel kevesebb mint 48 óra van hátra. Hívj minket: 06 30 536-7500 vagy írj: info@artistfactory.hu. Figyelem: 48 órán belüli lemondás esetén a teljes árat ki kell fizetni.",
+        "ONLY_VERIFIED_CANCELLABLE": "Csak visszaigazolt foglalás mondható le.",
+        "ONLY_PLANNED_DELETABLE": "Ez az időpont már nem a kosaradban van, így innen nem törölhető.",
+        "INVALID_MINUTE": "A kezdés és a befejezés csak egész vagy fél óra lehet.",
+        "NAME_REQUIRED": "A név megadása kötelező.",
+        "EMAIL_REQUIRED": "Az email cím megadása kötelező.",
+        "LINK_INVALID": "Érvénytelen vagy lejárt link.",
+        "LINK_EXPIRED": "Ez a link lejárt. Kérj újat."
     }
 }

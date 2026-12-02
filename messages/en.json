@@ -386,7 +386,8 @@
         "HOLD_WARNING_TITLE": "Your booking is not confirmed yet",
         "HOLD_WARNING_DESC": "We hold your selected slots for {minutes} minutes. If you do not confirm, they are released and anyone else can book them. Your booking only exists once you press the button below — and only then do you get a confirmation email.",
         "HOLD_EXPIRES_IN": "First slot is released in {time}",
-        "HOLD_EXPIRED": "Your hold has lapsed — confirm now while the slots are still free!"
+        "HOLD_EXPIRED": "Your hold has lapsed — confirm now while the slots are still free!",
+        "LOAD_FAILED": "Failed to load bookings."
     },
     "AUTH": {
         "LOGIN": "Login",
@@ -751,5 +752,28 @@
         "NAME_REQUIRED": "Name is required",
         "UPDATE_SUCCESS": "User updated successfully.",
         "UPDATE_ERROR": "Failed to update user."
+    },
+    "API_ERRORS": {
+        "TITLE": "Error",
+        "GENERIC": "Something went wrong. Please try again.",
+        "NETWORK": "Could not reach the server. Check your internet connection and try again.",
+        "UNAUTHORIZED": "You need to log in to do this.",
+        "FORBIDDEN": "You do not have permission to do this.",
+        "INVALID_REQUEST": "Invalid request. Refresh the page and try again.",
+        "SLOT_TAKEN": "This time slot is already booked.",
+        "SLOT_TAKEN_AT": "{room} at {time} is already booked.",
+        "SLOT_HELD_AT": "{room} at {time} is in a customer's cart right now. Wait for the hold to lapse (at most 30 minutes), or delete it in the table.",
+        "ROOM_NOT_FOUND": "Room not found.",
+        "USER_NOT_FOUND": "User not found.",
+        "BOOKING_NOT_FOUND": "Booking not found. It may have been deleted in the meantime.",
+        "BOOKING_CHANGED": "The booking changed in the meantime. Refresh the page and check again.",
+        "CANCEL_TOO_LATE": "This booking cannot be cancelled online as it's less than 48 hours away. Please contact us: +36 30 536-7500 or info@artistfactory.hu. Note: Full payment is required for cancellations within 48 hours.",
+        "ONLY_VERIFIED_CANCELLABLE": "Only confirmed bookings can be cancelled.",
+        "ONLY_PLANNED_DELETABLE": "This slot is no longer in your cart, so it cannot be removed here.",
+        "INVALID_MINUTE": "Start and end can only be on the hour or half hour.",
+        "NAME_REQUIRED": "Name is required.",
+        "EMAIL_REQUIRED": "Email address is required.",
+        "LINK_INVALID": "Invalid or expired link.",
+        "LINK_EXPIRED": "This link has expired. Please request a new one."
     }
 }
