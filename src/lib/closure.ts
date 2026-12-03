@@ -8,3 +8,8 @@ const CLOSURE = { from: '2026-12-31', to: '2027-01-08' }
 export function isClosedDay(dateKey: string): boolean {
     return dateKey >= CLOSURE.from && dateKey <= CLOSURE.to
 }
+
+/** The announcement runs from now until the studio reopens. */
+export function isClosureAnnounced(todayKey: string): boolean {
+    return todayKey <= CLOSURE.to
+}

@@ -1,5 +1,6 @@
 'use client'
 
+import { ClosureNotice } from '@/components/common/closure-notice'
 import { Button } from '@/components/ui/button'
 import { useAnimations } from '@/hooks/use-animation'
 import { CONTACT } from '@/lib/constants'
@@ -25,6 +26,7 @@ export default function HeroSection() {
                     viewport={viewportConfig}
                     className="bg-card/60 backdrop-blur-lg md:rounded-3xl overflow-hidden border-0 md:border md:border-primary/20 md:shadow-2xl"
                 >
+                    <ClosureNotice />
                     <div className="grid grid-cols-1 lg:grid-cols-2 items-stretch">
                         {/* Left: Hero image */}
                         <div className="relative lg:order-1">
