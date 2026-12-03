@@ -352,6 +352,11 @@
         "CANCEL_BUTTON": "Cancel {count} Booking(s)",
         "CANCELLING": "Cancelling...",
         "CLEAR_SELECTION": "Clear Selection",
+        "CLOSURE": {
+            "TITLE": "Closed",
+            "DESC": "We are closed for renovation from 31 December 2026 to 8 January 2027.",
+            "REOPENING": "Reopening: 9 January 2027"
+        },
         "PRICE_CHANGE": {
             "TITLE": "💰 Price change from 1 October 2026",
             "DESC": "From October the hourly rate of every rehearsal room is a uniform {price, number} HUF.",
@@ -763,6 +768,7 @@
         "SLOT_TAKEN": "This time slot is already booked.",
         "SLOT_TAKEN_AT": "{room} at {time} is already booked.",
         "SLOT_HELD_AT": "{room} at {time} is in a customer's cart right now. Wait for the hold to lapse (at most 30 minutes), or delete it in the table.",
+        "STUDIO_CLOSED": "We are closed on this day.",
         "ROOM_NOT_FOUND": "Room not found.",
         "USER_NOT_FOUND": "User not found.",
         "BOOKING_NOT_FOUND": "Booking not found. It may have been deleted in the meantime.",

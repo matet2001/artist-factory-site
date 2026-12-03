@@ -1,6 +1,7 @@
 import { revalidateBookings } from '@/lib/booking-cache'
 import prisma from '@/lib/prisma'
-import { plannedHoldCutoff, plannedHoldExpiresAt } from '@/lib/booking-utils'
+import { plannedHoldCutoff, plannedHoldExpiresAt, toDateKey } from '@/lib/booking-utils'
+import { isClosedDay } from '@/lib/closure'
 import { BookingStatus, Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
 import { NextRequest, NextResponse } from 'next/server'
@@ -36,6 +37,14 @@ export async function POST(request: NextRequest) {
 
         // Parse UTC date string (YYYY-MM-DD) and create UTC date at midnight
         const bookingDate = new Date(date + 'T00:00:00.000Z')
+
+        if (isClosedDay(toDateKey(bookingDate))) {
+            return NextResponse.json(
+                { error: 'The studio is closed on this day', code: 'STUDIO_CLOSED' },
+                { status: 409 }
+            )
+        }
+
         const holdCutoff = plannedHoldCutoff()
 
         const booking = await prisma.$transaction(async (tx) => {

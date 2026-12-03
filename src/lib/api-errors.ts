@@ -17,6 +17,7 @@ export type ApiErrorCode =
     | 'SLOT_TAKEN'
     | 'SLOT_TAKEN_AT'
     | 'SLOT_HELD_AT'
+    | 'STUDIO_CLOSED'
     | 'ROOM_NOT_FOUND'
     | 'USER_NOT_FOUND'
     | 'BOOKING_NOT_FOUND'

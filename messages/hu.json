@@ -643,6 +643,11 @@
         "CANCEL_BUTTON": "{count} Foglalás Lemondása",
         "CANCELLING": "Lemondás...",
         "CLEAR_SELECTION": "Kiválasztás Törlése",
+        "CLOSURE": {
+            "TITLE": "Zárva",
+            "DESC": "2026. december 31. és 2027. január 8. között felújítás miatt zárva tartunk.",
+            "REOPENING": "Nyitás: 2027. január 9."
+        },
         "PRICE_CHANGE": {
             "TITLE": "💰 Áremelés 2026. október 1-jétől",
             "DESC": "Októbertől a próbatermek óradíja egységesen {price, number} Ft.",
@@ -763,6 +768,7 @@
         "SLOT_TAKEN": "Ez az időpont már foglalt.",
         "SLOT_TAKEN_AT": "{room} {time} időpontja már foglalt.",
         "SLOT_HELD_AT": "{room} {time} időpontját egy ügyfél épp a kosarában tartja. Várd meg, amíg lejár (legfeljebb 30 perc), vagy töröld a táblázatban.",
+        "STUDIO_CLOSED": "Ezen a napon zárva tartunk.",
         "ROOM_NOT_FOUND": "A terem nem található.",
         "USER_NOT_FOUND": "A felhasználó nem található.",
         "BOOKING_NOT_FOUND": "A foglalás nem található. Lehet, hogy időközben törölték.",

@@ -1,8 +1,10 @@
 'use client'
 
 import { BookingTableHeader } from '@/components/booking/booking-table-header'
+import { ClosureSign } from '@/components/booking/closure-sign'
 import { TimelineIndicator } from '@/components/booking/timeline-indicator'
-import { BookingData, BookingIntent } from '@/lib/booking-utils'
+import { BookingData, BookingIntent, toLocalDateKey } from '@/lib/booking-utils'
+import { isClosedDay } from '@/lib/closure'
 import { rooms } from '@/lib/rooms'
 import { BookingCell } from './booking-cell'
 
@@ -54,6 +56,15 @@ export function BookingTable({
                             {/* Current Time Indicator */}
                             {isToday && timelinePosition !== null && (
                                 <TimelineIndicator position={timelinePosition} />
+                            )}
+
+                            {/* Covers the whole grid, so nothing under it can be clicked */}
+                            {isClosedDay(toLocalDateKey(selectedDate)) && (
+                                <tr className="absolute inset-0 z-30 flex items-center bg-background/40 backdrop-blur-md">
+                                    <td className="block w-full p-0">
+                                        <ClosureSign />
+                                    </td>
+                                </tr>
                             )}
 
                             {hours.map((time) => (

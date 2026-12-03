@@ -1,8 +1,10 @@
 'use client'
 
 import { BookingTableHeader } from '@/components/booking/booking-table-header'
+import { ClosureSign } from '@/components/booking/closure-sign'
 import { TimelineIndicator } from '@/components/booking/timeline-indicator'
-import { BookingData, BookingIntent } from '@/lib/booking-utils'
+import { BookingData, BookingIntent, toLocalDateKey } from '@/lib/booking-utils'
+import { isClosedDay } from '@/lib/closure'
 import { rooms } from '@/lib/rooms'
 import { AdminBookingCell } from './admin-booking-cell'
 
@@ -57,6 +59,17 @@ export function AdminBookingTable({
                             onRefresh={onRefresh}
                             isRefreshing={isRefreshing}
                         />
+
+                        {/* Above the grid, not over it: staff still need the bookings */}
+                        {isClosedDay(toLocalDateKey(selectedDate)) && (
+                            <tbody>
+                                <tr>
+                                    <td colSpan={rooms.length + 1} className="p-0">
+                                        <ClosureSign />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        )}
 
                         <tbody className="divide-y divide-border bg-card/50 relative">
                             {/* Current Time Indicator */}
